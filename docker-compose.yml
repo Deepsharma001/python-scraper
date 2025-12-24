@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: withpoli-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: flask_db
+    networks:
+      - scraper-network
+
+  # WithPoli Scraper API
+  scraper-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: withpoli-scraper-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      # WithPoli Credentials
+      - WITHPOLI_EMAIL=${WITHPOLI_EMAIL:-SHARMADEEP5212@GMAIL.COM}
+      - WITHPOLI_PASSWORD=${WITHPOLI_PASSWORD:-Deepak@1234}
+      
+      # MongoDB Configuration
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=27017
+      - MONGODB_DATABASE=flask_db
+      - MONGODB_COLLECTION=withpoli_jobs
+      
+      # Flask Configuration
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5000
+      - FLASK_DEBUG=False
+      
+      # Scraper Configuration
+      - DEFAULT_MAX_JOBS=20
+      - SCRAPER_HEADLESS=True
+      - SCRAPER_IMPLICIT_WAIT=20
+    depends_on:
+      - mongodb
+    networks:
+      - scraper-network
+    command: python app.py
+
+  # CLI Scraper (one-time run)
+  scraper-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: withpoli-scraper-cli
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      # WithPoli Credentials
+      - WITHPOLI_EMAIL=${WITHPOLI_EMAIL:-SHARMADEEP5212@GMAIL.COM}
+      - WITHPOLI_PASSWORD=${WITHPOLI_PASSWORD:-Deepak@1234}
+      
+      # MongoDB Configuration
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=27017
+      - MONGODB_DATABASE=flask_db
+      - MONGODB_COLLECTION=withpoli_jobs
+      
+      # Scraper Configuration
+      - DEFAULT_MAX_JOBS=20
+      - SCRAPER_HEADLESS=True
+      - SCRAPER_IMPLICIT_WAIT=20
+    depends_on:
+      - mongodb
+    networks:
+      - scraper-network
+    profiles:
+      - cli
+    command: python run_scraper.py --max-jobs 20 --headless
+
+networks:
+  scraper-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local

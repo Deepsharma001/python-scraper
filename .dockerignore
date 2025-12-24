@@ -1,0 +1,66 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# Environment files
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Data files (will be mounted as volumes)
+data/
+logs/
+*.json
+*.csv
+*.html
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation (optional - include if you want docs in image)
+# *.md
+# WELCOME.txt
+
+# Test files
+tests/
+*.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+*.log
+*.tmp
+*.temp
+
+# Old/backup files
+main.py
+*_old.py
+backup/
+
+# OS
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
